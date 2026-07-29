@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini ERP – Panel de Administración</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #1e293b;
+      --bg-softer: #111827;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text: #e5e7eb;
+      --text-soft: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Layout principal */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, #020617, #0b1120);
+      border-right: 1px solid #1f2937;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: conic-gradient(from 180deg, #38bdf8, #22c55e, #f97316, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b1120;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-text span:first-child {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .logo-text span:last-child {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-soft);
+      margin: 12px 0 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--text-soft);
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .nav-item:hover {
+      background: #0f172a;
+      color: var(--text);
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--text-soft);
+      border-top: 1px solid #1f2937;
+      padding-top: 10px;
+    }
+
+    .sidebar-footer span {
+      display: block;
+    }
+
+    .sidebar-footer strong {
+      color: var(--accent);
+    }
+
+    /* Contenido principal */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .topbar-subtitle {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      font-size: 11px;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #020617;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      font-size: 12px;
+    }
+
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #020617;
+    }
+
+    /* Tarjetas de KPIs */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      border: 1px solid #1f2937;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .card-title {
+      font-weight: 500;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card-trend {
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trend-up {
+      color: var(--success);
+    }
+
+    .trend-down {
+      color: var(--danger);
+    }
+
+    .trend-neutral {
+      color: var(--warning);
+    }
+
+    /* Paneles inferiores */
+    .bottom-layout {
+      display: grid;
+      grid-template-columns: 2fr 1.3fr;
+      gap: 12px;
+    }
+
+    .section {
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      border: 1px solid #1f2937;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .section-title {
+      font-weight: 500;
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text-soft);
+      font-size: 11px;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #020617;
+      border-color: rgba(56, 189, 248, 0.7);
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #020617;
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-style: dashed;
+    }
+
+    /* Tabla genérica */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead {
+      background: #020617;
+    }
+
+    th, td {
+      padding: 6px 4px;
+      text-align: left;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--text-soft);
+      font-size: 11px;
+    }
+
+    tr:hover td {
+      background: #020617;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text-soft);
+    }
+
+    .tag-success {
+      border-color: rgba(34, 197, 94, 0.6);
+      color: var(--success);
+    }
+
+    .tag-warning {
+      border-color: rgba(245, 158, 11, 0.6);
+      color: var(--warning);
+    }
+
+    .tag-danger {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: var(--danger);
+    }
+
+    /* Formularios */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .form-field label {
+      color: var(--text-soft);
+    }
+
+    .form-field input,
+    .form-field select {
+      background: #020617;
+      border-radius: 8px;
+      border: 1px solid #1f2937;
+      padding: 6px 8px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Alertas */
+    .alert {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-soft);
+    }
+
+    .alert-success {
+      border-color: rgba(34, 197, 94, 0.6);
+      color: var(--success);
+    }
+
+    .alert-danger {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: var(--danger);
+    }
+
+    .alert-info {
+      border-color: rgba(56, 189, 248, 0.6);
+      color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bottom-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .sidebar-section-title {
+        display: none;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-item {
+        font-size: 11px;
+        padding: 6px 8px;
+      }
+      .main {
+        padding: 12px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">E</div>
+      <div class="logo-text">
+        <span>EnterpriseOS</span>
+        <span>Mini ERP para administración</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Panel</div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-view="dashboard">
+          <div class="nav-icon">📊</div>
+          <span>Dashboard</span>
+        </li>
+        <li class="nav-item" data-view="clientes">
+          <div class="nav-icon">👥</div>
+          <span>Clientes</span>
+        </li>
+        <li class="nav-item" data-view="productos">
+          <div class="nav-icon">📦</div>
+          <span>Productos</span>
+        </li>
+        <li class="nav-item" data-view="facturas">
+          <div class="nav-icon">🧾</div>
+          <span>Facturas</span>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Sistema</div>
+      <ul class="nav-list">
+        <li class="nav-item" data-view="config">
+          <div class="nav-icon">⚙️</div>
+          <span>Configuración</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <span>Versión <strong>1.0.0</strong> · SPA sin backend</span>
+      <span>Datos guardados en memoria del navegador.</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbar-title">Dashboard general</div>
+        <div class="topbar-subtitle" id="topbar-subtitle">
+          Resumen ejecutivo de la empresa en tiempo real (simulado).
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span id="pill-status">Sistema estable</span>
+        </div>
+        <div class="user-chip">
+          <div class="user-avatar">LA</div>
+          <div>
+            <div style="font-size:11px;">Administrador</div>
+            <div style="font-size:10px;color:var(--text-soft);">empresa@demo.com</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Ingresos del mes</span>
+            <span class="card-badge">Finanzas</span>
+          </div>
+          <div class="card-value" id="kpi-ingresos">$0</div>
+          <div class="card-trend trend-up" id="kpi-ingresos-trend">
+            ▲ +0% vs. mes anterior
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Clientes activos</span>
+            <span class="card-badge">CRM</span>
+          </div>
+          <div class="card-value" id="kpi-clientes">0</div>
+          <div class="card-trend trend-neutral">
+            ● Base de clientes estable
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Productos en catálogo</span>
+            <span class="card-badge">Inventario</span>
+          </div>
+          <div class="card-value" id="kpi-productos">0</div>
+          <div class="card-trend trend-info">
+            ● Gestión de stock básica
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Facturas emitidas</span>
+            <span class="card-badge">Ventas</span>
+          </div>
+          <div class="card-value" id="kpi-facturas">0</div>
+          <div class="card-trend trend-up" id="kpi-facturas-trend">
+            ▲ +0% vs. mes anterior
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-layout" style="margin-top:12px;">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Actividad reciente</div>
+            <div class="section-actions">
+              <button class="btn btn-ghost" id="btn-clear-log">Limpiar log</button>
+            </div>
+          </div>
+          <div id="activity-log" style="font-size:12px;max-height:180px;overflow:auto;">
+            <!-- Se llena dinámicamente -->
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Estado del sistema</div>
+          </div>
+          <div class="alert alert-info">
+            ℹ️ Mini ERP corriendo 100% en el navegador. Ideal para demo, pruebas y prototipos.
+          </div>
+          <div class="alert alert-success" style="margin-top:6px;">
+            ✅ No hay errores críticos detectados.
+          </div>
+          <div class="alert alert-danger" style="margin-top:6px;">
+            ⚠️ Recuerda: esto no reemplaza SAP real, es un prototipo educativo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTES VIEW -->
+    <section id="view-clientes" style="display:none;">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Gestión de clientes</div>
+          <div class="section-actions">
+            <button class="btn btn-primary" id="btn-add-cliente">Nuevo cliente</button>
+          </div>
+        </div>
+
+        <div class="form-grid" id="form-clientes" style="display:none;margin-top:6px;">
+          <div class="form-field">
+            <label>Nombre del cliente</label>
+            <input type="text" id="cliente-nombre" placeholder="Ej: Empresa XYZ" />
+          </div>
+          <div class="form-field">
+            <label>Correo electrónico</label>
+            <input type="email" id="cliente-email" placeholder="contacto@empresa.com" />
+          </div>
+          <div class="form-field">
+            <label>Teléfono</label>
+            <input type="text" id="cliente-telefono" placeholder="+506 0000 0000" />
+          </div>
+          <div class="form-field">
+            <label>Tipo de cliente</label>
+            <select id="cliente-tipo">
+              <option value="Empresa">Empresa</option>
+              <option value="Persona">Persona</option>
+            </select>
+          </div>
+          <div class="form-actions" style="grid-column:1/-1;">
+            <button class="btn btn-ghost" id="cliente-cancelar">Cancelar</button>
+            <button class="btn btn-primary" id="cliente-guardar">Guardar cliente</button>
+          </div>
+        </div>
+
+        <table style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Teléfono</th>
+              <th>Tipo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-clientes">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PRODUCTOS VIEW -->
+    <section id="view-productos" style="display:none;">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Gestión de productos</div>
+          <div class="section-actions">
+            <button class="btn btn-primary" id="btn-add-producto">Nuevo producto</button>
+          </div>
+        </div>
+
+        <div class="form-grid" id="form-productos" style="display:none;margin-top:6px;">
+          <div class="form-field">
+            <label>Nombre del producto</label>
+            <input type="text" id="producto-nombre" placeholder="Ej: Servicio de consultoría" />
+          </div>
+          <div class="form-field">
+            <label>Código</label>
+            <input type="text" id="producto-codigo" placeholder="SKU-001" />
+          </div>
+          <div class="form-field">
+            <label>Precio unitario</label>
+            <input type="number" id="producto-precio" placeholder="0.00" step="0.01" />
+          </div>
+          <div class="form-field">
+            <label>Estado</label>
+            <select id="producto-estado">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+          <div class="form-actions" style="grid-column:1/-1;">
+            <button class="btn btn-ghost" id="producto-cancelar">Cancelar</button>
+            <button class="btn btn-primary" id="producto-guardar">Guardar producto</button>
+          </div>
+        </div>
+
+        <table style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Código</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-productos">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FACTURAS VIEW -->
+    <section id="view-facturas" style="display:none;">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Gestión de facturas</div>
+          <div class="section-actions">
+            <button class="btn btn-primary" id="btn-add-factura">Nueva factura</button>
+          </div>
+        </div>
+
+        <div class="form-grid" id="form-facturas" style="display:none;margin-top:6px;">
+          <div class="form-field">
+            <label>Cliente</label>
+            <select id="factura-cliente"></select>
+          </div>
+          <div class="form-field">
+            <label>Producto</label>
+            <select id="factura-producto"></select>
+          </div>
+          <div class="form-field">
+            <label>Cantidad</label>
+            <input type="number" id="factura-cantidad" value="1" min="1" />
+          </div>
+          <div class="form-field">
+            <label>Estado</label>
+            <select id="factura-estado">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Pagada">Pagada</option>
+              <option value="Anulada">Anulada</option>
+            </select>
+          </div>
+          <div class="form-actions" style="grid-column:1/-1;">
+            <button class="btn btn-ghost" id="factura-cancelar">Cancelar</button>
+            <button class="btn btn-primary" id="factura-guardar">Guardar factura</button>
+          </div>
+        </div>
+
+        <table style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cliente</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-facturas">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONFIG VIEW -->
+    <section id="view-config" style="display:none;">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Configuración básica</div>
+        </div>
+        <div class="alert alert-info">
+          ⚙️ Aquí podrías agregar integración con backend, usuarios, roles, etc.
+        </div>
+        <div style="margin-top:8px;font-size:12px;">
+          <p>Por ahora, este mini ERP funciona 100% en el navegador:</p>
+          <ul style="margin-left:16px;margin-top:4px;">
+            <li>Datos en memoria (se pierden al recargar).</li>
+            <li>Ideal para demos, prototipos y pruebas de UX.</li>
+            <li>Listo para subir a GitHub Pages como <code>index.html</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================
+    // ESTADO GLOBAL (SIMULADO)
+    // ==========================
+    const state = {
+      clientes: [],
+      productos: [],
+      facturas: [],
+      log: []
+    };
+
+    // Utilidad para log
+    function addLog(message) {
+      const timestamp = new Date().toLocaleString("es-CR");
+      state.log.unshift({ message, timestamp });
+      renderLog();
+    }
+
+    // ==========================
+    // NAVEGACIÓN ENTRE VISTAS
+    // ==========================
+    const navItems = document.querySelectorAll(".nav-item");
+    const views = {
+      dashboard: document.getElementById("view-dashboard"),
+      clientes: document.getElementById("view-clientes"),
+      productos: document.getElementById("view-productos"),
+      facturas: document.getElementById("view-facturas"),
+      config: document.getElementById("view-config")
+    };
+
+    function setTopbar(title, subtitle) {
+      document.getElementById("topbar-title").textContent = title;
+      document.getElementById("topbar-subtitle").textContent = subtitle;
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener("click", () => {
+        const view = item.getAttribute("data-view");
+
+        navItems.forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+
+        Object.keys(views).forEach(key => {
+          views[key].style.display = key === view ? "block" : "none";
+        });
+
+        switch (view) {
+          case "dashboard":
+            setTopbar("Dashboard general", "Resumen ejecutivo de la empresa en tiempo real (simulado).");
+            break;
+          case "clientes":
+            setTopbar("Clientes", "Gestión básica de cartera de clientes.");
+            break;
+          case "productos":
+            setTopbar("Productos", "Catálogo de productos y servicios.");
+            break;
+          case "facturas":
+            setTopbar("Facturas", "Registro de ventas y documentos comerciales.");
+            break;
+          case "config":
+            setTopbar("Configuración", "Opciones generales del sistema (demo).");
+            break;
+        }
+      });
+    });
+
+    // ==========================
+    // RENDERIZADO DE LOG
+    // ==========================
+    const logContainer = document.getElementById("activity-log");
+    const btnClearLog = document.getElementById("btn-clear-log");
+
+    function renderLog() {
+      if (!state.log.length) {
+        logContainer.innerHTML = "<span style='color:#6b7280;'>No hay actividad registrada aún.</span>";
+        return;
+      }
+      logContainer.innerHTML = state.log
+        .map(
+          entry =>
+            `<div style="margin-bottom:4px;">
+              <span style="color:#9ca3af;font-size:10px;">${entry.timestamp}</span><br/>
+              <span>${entry.message}</span>
+            </div>`
+        )
+        .join("");
+    }
+
+    btnClearLog.addEventListener("click", () => {
+      state.log = [];
+      renderLog();
+      addLog("Log de actividad limpiado.");
+    });
+
+    // ==========================
+    // CLIENTES
+    // ==========================
+    const tablaClientes = document.getElementById("tabla-clientes");
+    const btnAddCliente = document.getElementById("btn-add-cliente");
+    const formClientes = document.getElementById("form-clientes");
+    const clienteNombre = document.getElementById("cliente-nombre");
+    const clienteEmail = document.getElementById("cliente-email");
+    const clienteTelefono = document.getElementById("cliente-telefono");
+    const clienteTipo = document.getElementById("cliente-tipo");
+    const clienteCancelar = document.getElementById("cliente-cancelar");
+    const clienteGuardar = document.getElementById("cliente-guardar");
+
+    btnAddCliente.addEventListener("click", () => {
+      formClientes.style.display = "grid";
+    });
+
+    clienteCancelar.addEventListener("click", () => {
+      formClientes.style.display = "none";
+      clienteNombre.value = "";
+      clienteEmail.value = "";
+      clienteTelefono.value = "";
+      clienteTipo.value = "Empresa";
+    });
+
+    clienteGuardar.addEventListener("click", () => {
+      if (!clienteNombre.value.trim()) {
+        alert("El nombre del cliente es obligatorio.");
+        return;
+      }
+      const nuevo = {
+        id: Date.now(),
+        nombre: clienteNombre.value.trim(),
+        email: clienteEmail.value.trim(),
+        telefono: clienteTelefono.value.trim(),
+        tipo: clienteTipo.value
+      };
+      state.clientes.push(nuevo);
+      addLog(`Cliente creado: ${nuevo.nombre}`);
+      renderClientes();
+      updateKpis();
+      updateFacturaSelects();
+      clienteCancelar.click();
+    });
+
+    function renderClientes() {
+      if (!state.clientes.length) {
+        tablaClientes.innerHTML =
+          "<tr><td colspan='5' style='color:#6b7280;font-size:11px;'>No hay clientes registrados.</td></tr>";
+        return;
+      }
+      tablaClientes.innerHTML = state.clientes
+        .map(
+          c => `
+        <tr>
+          <td>${c.nombre}</td>
+          <td>${c.email || "-"}</td>
+          <td>${c.telefono || "-"}</td>
+          <td><span class="tag">${c.tipo}</span></td>
+          <td>
+            <button class="btn btn-danger btn-sm" data-id="${c.id}" data-type="cliente-delete">Eliminar</button>
+          </td>
+        </tr>`
+        )
+        .join("");
+
+      tablaClientes.querySelectorAll("button[data-type='cliente-delete']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-id"));
+          const cliente = state.clientes.find(c => c.id === id);
+          state.clientes = state.clientes.filter(c => c.id !== id);
+          addLog(`Cliente eliminado: ${cliente?.nombre || id}`);
+          renderClientes();
+          updateKpis();
+          updateFacturaSelects();
+        });
+      });
+    }
+
+    // ==========================
+    // PRODUCTOS
+    // ==========================
+    const tablaProductos = document.getElementById("tabla-productos");
+    const btnAddProducto = document.getElementById("btn-add-producto");
+    const formProductos = document.getElementById("form-productos");
+    const productoNombre = document.getElementById("producto-nombre");
+    const productoCodigo = document.getElementById("producto-codigo");
+    const productoPrecio = document.getElementById("producto-precio");
+    const productoEstado = document.getElementById("producto-estado");
+    const productoCancelar = document.getElementById("producto-cancelar");
+    const productoGuardar = document.getElementById("producto-guardar");
+
+    btnAddProducto.addEventListener("click", () => {
+      formProductos.style.display = "grid";
+    });
+
+    productoCancelar.addEventListener("click", () => {
+      formProductos.style.display = "none";
+      productoNombre.value = "";
+      productoCodigo.value = "";
+      productoPrecio.value = "";
+      productoEstado.value = "Activo";
+    });
+
+    productoGuardar.addEventListener("click", () => {
+      if (!productoNombre.value.trim()) {
+        alert("El nombre del producto es obligatorio.");
+        return;
+      }
+      const precio = parseFloat(productoPrecio.value || "0");
+      const nuevo = {
+        id: Date.now(),
+        nombre: productoNombre.value.trim(),
+        codigo: productoCodigo.value.trim() || "SIN-COD",
+        precio: isNaN(precio) ? 0 : precio,
+        estado: productoEstado.value
+      };
+      state.productos.push(nuevo);
+      addLog(`Producto creado: ${nuevo.nombre} (${nuevo.codigo})`);
+      renderProductos();
+      updateKpis();
+      updateFacturaSelects();
+      productoCancelar.click();
+    });
+
+    function renderProductos() {
+      if (!state.productos.length) {
+        tablaProductos.innerHTML =
+          "<tr><td colspan='5' style='color:#6b7280;font-size:11px;'>No hay productos registrados.</td></tr>";
+        return;
+      }
+      tablaProductos.innerHTML = state.productos
+        .map(
+          p => `
+        <tr>
+          <td>${p.nombre}</td>
+          <td>${p.codigo}</td>
+          <td>₡${p.precio.toFixed(2)}</td>
+          <td>
+            <span class="tag ${p.estado === "Activo" ? "tag-success" : "tag-warning"}">${p.estado}</span>
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm" data-id="${p.id}" data-type="producto-delete">Eliminar</button>
+          </td>
+        </tr>`
+        )
+        .join("");
+
+      tablaProductos.querySelectorAll("button[data-type='producto-delete']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-id"));
+          const producto = state.productos.find(p => p.id === id);
+          state.productos = state.productos.filter(p => p.id !== id);
+          addLog(`Producto eliminado: ${producto?.nombre || id}`);
+          renderProductos();
+          updateKpis();
+          updateFacturaSelects();
+        });
+      });
+    }
+
+    // ==========================
+    // FACTURAS
+    // ==========================
+    const tablaFacturas = document.getElementById("tabla-facturas");
+    const btnAddFactura = document.getElementById("btn-add-factura");
+    const formFacturas = document.getElementById("form-facturas");
+    const facturaCliente = document.getElementById("factura-cliente");
+    const facturaProducto = document.getElementById("factura-producto");
+    const facturaCantidad = document.getElementById("factura-cantidad");
+    const facturaEstado = document.getElementById("factura-estado");
+    const facturaCancelar = document.getElementById("factura-cancelar");
+    const facturaGuardar = document.getElementById("factura-guardar");
+
+    btnAddFactura.addEventListener("click", () => {
+      if (!state.clientes.length || !state.productos.length) {
+        alert("Debes tener al menos un cliente y un producto para crear una factura.");
+        return;
+      }
+      formFacturas.style.display = "grid";
+    });
+
+    facturaCancelar.addEventListener("click", () => {
+      formFacturas.style.display = "none";
+      facturaCantidad.value = 1;
+      facturaEstado.value = "Pendiente";
+    });
+
+    facturaGuardar.addEventListener("click", () => {
+      const clienteId = Number(facturaCliente.value);
+      const productoId = Number(facturaProducto.value);
+      const cantidad = parseInt(facturaCantidad.value || "1", 10);
+
+      const cliente = state.clientes.find(c => c.id === clienteId);
+      const producto = state.productos.find(p => p.id === productoId);
+
+      if (!cliente || !producto) {
+        alert("Cliente o producto inválido.");
+        return;
+      }
+
+      const total = (producto.precio || 0) * (isNaN(cantidad) ? 1 : cantidad);
+
+      const nueva = {
+        id: Date.now(),
+        clienteId,
+        productoId,
+        cantidad: isNaN(cantidad) ? 1 : cantidad,
+        total,
+        estado: facturaEstado.value
+      };
+
+      state.facturas.push(nueva);
+      addLog(`Factura creada para ${cliente.nombre} por ₡${total.toFixed(2)}.`);
+      renderFacturas();
+      updateKpis();
+      facturaCancelar.click();
+    });
+
+    function renderFacturas() {
+      if (!state.facturas.length) {
+        tablaFacturas.innerHTML =
+          "<tr><td colspan='7' style='color:#6b7280;font-size:11px;'>No hay facturas registradas.</td></tr>";
+        return;
+      }
+      tablaFacturas.innerHTML = state.facturas
+        .map(f => {
+          const cliente = state.clientes.find(c => c.id === f.clienteId);
+          const producto = state.productos.find(p => p.id === f.productoId);
+          return `
+        <tr>
+          <td>${f.id}</td>
+          <td>${cliente?.nombre || "-"}</td>
+          <td>${producto?.nombre || "-"}</td>
+          <td>${f.cantidad}</td>
+          <td>₡${f.total.toFixed(2)}</td>
+          <td>
+            <span class="tag ${
+              f.estado === "Pagada"
+                ? "tag-success"
+                : f.estado === "Pendiente"
+                ? "tag-warning"
+                : "tag-danger"
+            }">${f.estado}</span>
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm" data-id="${f.id}" data-type="factura-delete">Eliminar</button>
+          </td>
+        </tr>`;
+        })
+        .join("");
+
+      tablaFacturas.querySelectorAll("button[data-type='factura-delete']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-id"));
+          const factura = state.facturas.find(f => f.id === id);
+          state.facturas = state.facturas.filter(f => f.id !== id);
+          addLog(`Factura eliminada: #${factura?.id}`);
+          renderFacturas();
+          updateKpis();
+        });
+      });
+    }
+
+    // Actualizar selects de facturas cuando cambian clientes/productos
+    function updateFacturaSelects() {
+      facturaCliente.innerHTML = state.clientes
+        .map(c => `<option value="${c.id}">${c.nombre}</option>`)
+        .join("");
+      facturaProducto.innerHTML = state.productos
+        .map(p => `<option value="${p.id}">${p.nombre} (₡${p.precio.toFixed(2)})</option>`)
+        .join("");
+    }
+
+    // ==========================
+    // KPIs DEL DASHBOARD
+    // ==========================
+    const kpiIngresos = document.getElementById("kpi-ingresos");
+    const kpiClientes = document.getElementById("kpi-clientes");
+    const kpiProductos = document.getElementById("kpi-productos");
+    const kpiFacturas = document.getElementById("kpi-facturas");
+
+    function updateKpis() {
+      const ingresos = state.facturas
+        .filter(f => f.estado !== "Anulada")
+        .reduce((sum, f) => sum + f.total, 0);
+
+      kpiIngresos.textContent = "₡" + ingresos.toFixed(2);
+      kpiClientes.textContent = state.clientes.length;
+      kpiProductos.textContent = state.productos.length;
+      kpiFacturas.textContent = state.facturas.length;
+    }
+
+    // ==========================
+    // INICIALIZACIÓN
+    // ==========================
+    function initDemoData() {
+      // Datos de ejemplo para que no esté vacío
+      const demoClientes = [
+        { id: Date.now() + 1, nombre: "Empresa Demo S.A.", email: "info@demo.com", telefono: "+506 2222 0000", tipo: "Empresa" },
+        { id: Date.now() + 2, nombre: "Juan Pérez", email: "juan@correo.com", telefono: "+506 8888 0000", tipo: "Persona" }
+      ];
+      const demoProductos = [
+        { id: Date.now() + 3, nombre: "Servicio de consultoría", codigo: "CONS-001", precio: 50000, estado: "Activo" },
+        { id: Date.now() + 4, nombre: "Licencia de software", codigo: "SOFT-001", precio: 120000, estado: "Activo" }
+      ];
+      const demoFacturas = [
+        {
+          id: Date.now() + 5,
+          clienteId: demoClientes[0].id,
+          productoId: demoProductos[1].id,
+          cantidad: 1,
+          total: demoProductos[1].precio,
+          estado: "Pagada"
+        }
+      ];
+
+      state.clientes = demoClientes;
+      state.productos = demoProductos;
+      state.facturas = demoFacturas;
+
+      addLog("Datos de demostración cargados.");
+      renderClientes();
+      renderProductos();
+      renderFacturas();
+      updateFacturaSelects();
+      updateKpis();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initDemoData();
+      renderLog();
+    });
+  </script>
+</body>
+</html>
